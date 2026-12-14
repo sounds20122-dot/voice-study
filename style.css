@@ -1,0 +1,138 @@
+/* Page design. You do not need to edit this file. */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1d2330;
+  --muted: #5d6676;
+  --line: #dfe3ea;
+  --accent: #2456d6;
+  --accent-soft: #e8eefc;
+  --rec: #d93a3a;
+  --ok: #1f8a4c;
+  --warn-bg: #fff6e0;
+  --warn-line: #f0c75e;
+  --err-bg: #fdecec;
+  --err-line: #e7a0a0;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+}
+.loading { text-align: center; color: var(--muted); margin-top: 40vh; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 8px 0 12px; }
+h2 { font-size: 1.1rem; margin: 0 0 10px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: .92rem; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+/* Buttons */
+button { font: inherit; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 10px 20px;
+  border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text);
+  font-weight: 600; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.rec { background: var(--rec); border-color: var(--rec); color: #fff; min-width: 170px; min-height: 60px; font-size: 1.1rem; border-radius: 999px; }
+.btn.link { background: none; border: none; color: var(--muted); min-height: 44px; padding: 8px 12px; font-weight: 500; text-decoration: underline; }
+.btn.big { width: 100%; min-height: 64px; font-size: 1.25rem; margin-bottom: 12px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.spread { justify-content: space-between; }
+.row.center { justify-content: center; }
+.grow { flex: 1; }
+
+/* Language screen */
+.lang-screen { text-align: center; padding-top: 6vh; }
+.lang-screen h1 { margin-bottom: 2px; }
+.lang-screen .subtitles { margin-bottom: 24px; }
+
+/* Notices */
+.notice { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: .95rem; text-align: start; }
+.notice.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+.notice.err  { background: var(--err-bg);  border: 1px solid var(--err-line); }
+.notice p:last-child { margin-bottom: 0; }
+.test-banner { background: #222; color: #ffd75e; font-size: .8rem; text-align: center; padding: 6px 10px; border-radius: 8px; margin-bottom: 12px; }
+
+/* Checkbox rows */
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; margin: 10px 0; }
+.check input { width: 24px; height: 24px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+
+/* Questions */
+.q { margin-bottom: 16px; }
+.q .label { font-weight: 600; margin-bottom: 8px; display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  cursor: pointer; font-weight: 500;
+}
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.q input[type="text"] {
+  width: 100%; margin-top: 10px; min-height: 46px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff;
+}
+.q .error { color: var(--rec); font-size: .9rem; margin-top: 6px; display: none; }
+.q.has-error .error { display: block; }
+.q.has-error .label { color: var(--rec); }
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* Recording screen */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+.pid { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: var(--text); letter-spacing: .03em; direction: ltr; unicode-bidi: isolate; }
+.progressbar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+.progressbar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+.prompt {
+  font-size: 1.55rem; line-height: 1.45; font-weight: 600;
+  padding: 26px 20px; margin: 8px 0 16px; text-align: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.controls { text-align: center; min-height: 150px; }
+.status { min-height: 1.5em; margin: 10px 0; color: var(--muted); }
+.status.live { color: var(--rec); font-weight: 600; }
+.meter { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 12px auto 4px; max-width: 320px; }
+.meter > div { height: 100%; width: 0; background: var(--ok); transition: width .06s linear; }
+.meter.hot > div { background: var(--rec); }
+.timer { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; display: inline-block; }
+.square { width: 12px; height: 12px; background: #fff; display: inline-block; border-radius: 2px; }
+.nav { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* Saving */
+.spinner { width: 42px; height: 42px; border: 4px solid var(--line); border-top-color: var(--accent); border-radius: 50%; margin: 24px auto; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Thanks */
+.center { text-align: center; }
+.idbox {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2rem; font-weight: 700; letter-spacing: .08em;
+  padding: 14px; margin: 8px 0 12px; border: 2px dashed var(--accent); border-radius: 12px; background: var(--accent-soft);
+  direction: ltr; unicode-bidi: isolate; user-select: all; -webkit-user-select: all;
+}
+a { color: var(--accent); }
+.bidi { unicode-bidi: plaintext; }
+.config-problem { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; white-space: pre-wrap; direction: ltr; text-align: left; }
+a[dir="ltr"] { unicode-bidi: isolate; white-space: nowrap; }
+/* Answer buttons pick their own direction, so "12–17" never shows as "17–12" in Hebrew */
+.chip, .check span, .status { unicode-bidi: plaintext; }
