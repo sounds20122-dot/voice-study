@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.1';
+  var APP_VERSION = 'web-1.2';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -246,7 +246,7 @@
     var out = {};
     C.questions.forEach(function (q) {
       var a = S.answers[q.id];
-      if (!a || !a.selected || !a.selected.length) { out[q.id] = ''; return; }
+      if (!isShown(q) || !a || !a.selected || !a.selected.length) { out[q.id] = ''; return; }
       out[q.id] = a.selected.map(function (v) {
         var o = q.options.filter(function (x) { return x.value === v; })[0];
         return (o && o.askText) ? v + ': ' + (a.other || '').trim() : v;
@@ -487,6 +487,7 @@
       drawQuestion(q, block);
       root.appendChild(block);
     });
+    updateShown();
     // Honeypot: invisible to people; bots that fill every field get filtered out by the server.
     var hp = h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off' });
     hp.addEventListener('input', function () { S.hp = hp.value; });
@@ -508,6 +509,18 @@
         go('recording');
       } }, t('continue'))));
   }
+  // A question with showIf only appears after a certain answer to another question.
+  function isShown(q) {
+    if (!q.showIf) return true;
+    var a = S.answers[q.showIf.question];
+    return !!(a && a.selected && a.selected.indexOf(q.showIf.answer) >= 0);
+  }
+  function updateShown() {
+    C.questions.forEach(function (q) {
+      var b = q.showIf && document.getElementById('q_' + q.id);
+      if (b) b.hidden = !isShown(q);
+    });
+  }
   function drawQuestion(q, block) {
     block.textContent = '';
     var a = S.answers[q.id] || (S.answers[q.id] = { selected: [], other: '' });
@@ -527,6 +540,7 @@
           saveState();
           block.classList.remove('has-error');
           drawQuestion(q, block);
+          updateShown();
         }
       }, loc(o, S.lang) || o.value));
     });
@@ -549,6 +563,7 @@
     block.appendChild(h('div', { class: 'error' }));
   }
   function questionError(q) {
+    if (!isShown(q)) return null;
     var a = S.answers[q.id] || { selected: [] };
     if (q.required && !a.selected.length) return 'pleaseAnswer';
     var sel = q.options.filter(function (o) { return a.selected.indexOf(o.value) >= 0; });
@@ -838,6 +853,7 @@
     else c.questions.forEach(function (q, i) {
       if (!q.id) out.push('- question ' + (i + 1) + ' has no id.');
       if (!Array.isArray(q.options) || !q.options.length) out.push('- question ' + (q.id || i + 1) + ' has no options.');
+      if (q.showIf && !c.questions.some(function (x) { return x.id === q.showIf.question && (x.options || []).some(function (o) { return o.value === q.showIf.answer; }); })) out.push('- question ' + (q.id || i + 1) + ': showIf must name an existing question id and one of its answer values.');
     });
     if (!c.contactEmail) out.push('- contactEmail is empty.');
     if (!c.promptSetVersion) out.push('- promptSetVersion is empty (e.g. "v1").');

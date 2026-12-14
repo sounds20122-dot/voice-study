@@ -81,6 +81,7 @@ button { font: inherit; }
 
 /* Questions */
 .q { margin-bottom: 16px; }
+.q[hidden] { display: none; }
 .q .label { font-weight: 600; margin-bottom: 8px; display: block; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {

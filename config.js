@@ -242,9 +242,10 @@ window.STUDY_CONFIG = {
   //   he / en: what the participant sees.
   //   askText: adds a small text box when this answer is chosen ("Other").
   //   confirm: shows an extra required checkbox when this answer is chosen.
+  //   showIf:  the question only appears after a certain answer to another question.
   //
   //   Keep the question ids (grew_up, age_range, native_language,
-  //   other_languages, difficulty) — the Google script puts them in
+  //   other_languages, difficulty, difficulty_sounds) — the Google script puts them in
   //   their own Sheet columns. Answers to any NEW question you add
   //   go into the Sheet column "extra_answers".
   // ------------------------------------------------------------------
@@ -328,6 +329,28 @@ window.STUDY_CONFIG = {
         { value: "Yes",      he: "כן",       en: "Yes" },
         { value: "No",       he: "לא",       en: "No" },
         { value: "Not sure", he: "לא בטוח/ה", en: "Not sure" },
+      ],
+    },
+    {
+      id: "difficulty_sounds",
+      type: "multi",
+      required: true,
+      showIf: { question: "difficulty", answer: "Yes" },   // only appears after "Yes" above
+      label: {
+        he: "באילו אותיות או צלילים? (אפשר לבחור כמה)",
+        en: "Which letters or sounds? (You can choose more than one)",
+      },
+      options: [
+        { value: "S",  he: "ס (כמו סבא)",           en: "S (as in sun)" },
+        { value: "Z",  he: "ז (כמו זוג)",           en: "Z (as in zoo)" },
+        { value: "SH", he: "ש (כמו שמש)",           en: "SH (as in shop)" },
+        { value: "TS", he: "צ (כמו ציפור)",         en: "TS (as in cats)" },
+        { value: "CH", he: "צ׳ (כמו צ׳ופר)",        en: "CH (as in chair)" },
+        { value: "J",  he: "ג׳ (כמו ג׳ירפה)",       en: "J (as in jump)" },
+        { value: "TH", he: "הצליל TH באנגלית (think)", en: "TH (as in think)" },
+        { value: "Other", he: "אחר", en: "Other",
+          askText: { he: "איזו אות או איזה צליל?", en: "Which letter or sound?" } },
+        { value: "Not sure which", he: "לא בטוח/ה באילו", en: "Not sure which" },
       ],
     },
   ],
