@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.0';
+  var APP_VERSION = 'web-1.1';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -143,7 +143,8 @@
         out.push({
           lang: lang, sectionId: sec.id, promptNumber: num,
           promptId: (typeof it === 'object' && it.id) ? it.id : sec.id + '_' + (num < 10 ? '0' : '') + num,
-          text: text, instructions: sec.instructions,
+          text: text, type: sec.type === 'wordlist' ? 'wordlist' : 'sentence',
+          instructions: sec.instructions || (C.promptInstructions && C.promptInstructions[sec.type === 'wordlist' ? 'wordlist' : 'sentence']),
           key: lang + '|' + sec.id + '|' + num
         });
       });
@@ -271,7 +272,7 @@
       participantId: S.id,
       recordingLanguage: u.item.lang, interfaceLanguage: S.lang,
       sectionId: u.item.sectionId, promptNumber: u.item.promptNumber,
-      promptId: u.item.promptId, promptText: u.item.text,
+      promptId: u.item.promptId, promptText: u.item.text, promptSetVersion: C.promptSetVersion || '',
       answers: flatAnswers(), ageConsentCheckbox: confirmKey(),
       choseOptionalEnglish: choiceLabel(),
       consentGiven: 'yes', consentTime: S.consent && S.consent.time, consentVersion: S.consent && S.consent.version,
@@ -577,9 +578,16 @@
     root.appendChild(h('div', { id: 'conn', class: 'notice warn', hidden: !uploads.some(function (u) { return u.state === 'failed'; }) }, t('connectionProblem')));
 
     if (S.lang === 'he' && S.phase === 'en' && S.index === 0) root.appendChild(h('div', { class: 'notice warn', text: t('englishPartIntro') }));
-    var instr = loc(item.instructions, S.lang);
-    if (instr) root.appendChild(h('p', { class: 'muted', text: instr }));
-    root.appendChild(h('div', { class: 'prompt', lang: item.lang, dir: item.lang === 'he' ? 'rtl' : 'ltr', text: item.text }));
+    var instr = loc(item.instructions, item.lang); // same language as the prompt itself
+    if (instr) root.appendChild(h('p', { class: 'muted', lang: item.lang, dir: item.lang === 'he' ? 'rtl' : 'ltr', text: instr }));
+    var promptBox = h('div', { class: 'prompt', lang: item.lang, dir: item.lang === 'he' ? 'rtl' : 'ltr' });
+    if (item.type === 'wordlist') {   // words shown spaced apart, one box each
+      promptBox.className = 'prompt wordlist';
+      item.text.split(/\s*[,\u060C]\s*/).filter(Boolean).forEach(function (w) { promptBox.appendChild(h('span', { class: 'word', text: w })); });
+    } else {
+      promptBox.textContent = item.text;
+    }
+    root.appendChild(promptBox);
 
     var controls = h('div', { class: 'controls', id: 'controls' });
     root.appendChild(controls);
@@ -821,6 +829,7 @@
         else if (seen[sec.id]) out.push('- ' + where + ': id "' + sec.id + '" is used twice.');
         else seen[sec.id] = true;
         if (!sec || !Array.isArray(sec.items) || !sec.items.length) out.push('- ' + where + ': "items" must list at least one sentence.');
+        if (sec && sec.type != null && sec.type !== 'sentence' && sec.type !== 'wordlist') out.push('- ' + where + ': type must be "sentence" or "wordlist". Now: "' + sec.type + '"');
       });
     });
     if (!c.prompts || !c.prompts.he || !c.prompts.he.length) out.push('- prompts.he needs at least one section.');
@@ -831,6 +840,7 @@
       if (!Array.isArray(q.options) || !q.options.length) out.push('- question ' + (q.id || i + 1) + ' has no options.');
     });
     if (!c.contactEmail) out.push('- contactEmail is empty.');
+    if (!c.promptSetVersion) out.push('- promptSetVersion is empty (e.g. "v1").');
     return out;
   }
   function showConfigProblem(lines) {

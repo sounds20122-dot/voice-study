@@ -40,60 +40,195 @@ window.STUDY_CONFIG = {
   // B. RECORDING PROMPTS  (separate lists for Hebrew and English)
   //
   //   Each section has:
-  //   id:           short code used in folder and file names.
-  //                 Only English letters, numbers, _ or -. No spaces.
-  //                 Never reuse an old id for different content.
-  //   instructions: shown above the sentence (optional).
-  //   items:        the sentences to read, one per line, in quotes, with a comma.
+  //   id:     short code used in folder and file names (and the "section"
+  //           column). Only English letters, numbers, _ or -. No spaces.
+  //           Never reuse an old id for different content.
+  //   type:   "sentence" = shown as one sentence.
+  //           "wordlist" = words separated by commas are shown spaced apart.
+  //   items:  what to read, in quotes, with a comma at the end of the line.
+  //           (One item per section here; you may add more lines.)
+  //   instructions (optional): your own text above this one prompt,
+  //           instead of the standard one from promptInstructions below.
   //
-  //   The sentences below are PLACEHOLDERS. Replace them with your own.
+  //   Sections are recorded in the order they appear here.
+  //   Hebrew participants who choose the English part get the "en" list.
   // ------------------------------------------------------------------
+
+  // Change this whenever you change the prompts below (e.g. "v2").
+  // It is saved with every recording, so old and new recordings can be told apart.
+  promptSetVersion: "v1",
+
+  // Standard text shown above each prompt, in the language of the prompt:
+  // Hebrew prompts show "he", English prompts show "en" (for everyone).
+  promptInstructions: {
+    sentence: { he: "קראו את המשפט בקול, בקצב רגיל", en: "Read the sentence out loud at your normal pace" },
+    wordlist: { he: "קראו כל מילה בקול, עם הפסקה קצרה בין המילים", en: "Read each word out loud, with a short pause between words" },
+  },
+
   prompts: {
 
     he: [
+      // 1
       {
-        id: "he_s_z",
-        instructions: "קראו את המשפט בקול, בקצב רגיל:",
+        id: "he_s",
+        type: "sentence",
         items: [
-          "סבתא סורגת סוודר סגול בסלון.",
-          "זאב זריז זינק מעל הגדר.",
-          "הספר הזה מונח על הכיסא.",
+          "סבא נסע אתמול באוטובוס למסיבה גדולה.",
         ],
       },
+      // 2
       {
-        id: "he_sh_ts",
-        instructions: "קראו את המשפט בקול, בקצב רגיל:",
+        id: "he_z",
+        type: "sentence",
         items: [
-          "שושנה שרה שיר שמח בשבת.",
-          "צביקה צייר ציפור צבעונית.",
+          "זיו החזיק ארגז כבד מאוד.",
+        ],
+      },
+      // 3
+      {
+        id: "he_sh",
+        type: "sentence",
+        items: [
+          "אחרי הגשם, השולחן החדש עמד בשמש.",
+        ],
+      },
+      // 4
+      {
+        id: "he_ts",
+        type: "sentence",
+        items: [
+          "דנה מצאה ציפור קטנה על העץ.",
+        ],
+      },
+      // 5
+      {
+        id: "he_ch",
+        type: "sentence",
+        items: [
+          "קיבלנו צ׳ופר אחרי הפנצ׳ר באוטו.",
+        ],
+      },
+      // 6
+      {
+        id: "he_j",
+        type: "sentence",
+        items: [
+          "הילד בפיג׳מה ראה ג׳ירפה גבוהה.",
+        ],
+      },
+      // 7
+      {
+        id: "he_s_cluster",
+        type: "sentence",
+        items: [
+          "אחרי הספורט אכלנו פסטה וסלט.",
+        ],
+      },
+      // 8
+      {
+        id: "he_pairs",
+        type: "wordlist",
+        items: [
+          "סיר, שיר, סל, צל, זוג, סוג",
+        ],
+      },
+      // 9
+      {
+        id: "he_mixed",
+        type: "sentence",
+        items: [
+          "אחרי הצהריים שתינו מיץ תפוזים קר בסלון.",
+        ],
+      },
+      // 10
+      {
+        id: "he_control",
+        type: "sentence",
+        items: [
+          "אמא אפתה עוגה גדולה בבוקר.",
         ],
       },
     ],
 
     en: [
+      // 1
       {
-        id: "en_s_z",
-        // For English sections, write the instructions in both languages,
-        // because Hebrew participants may also do the English part.
-        instructions: { en: "Read the sentence aloud at a normal pace:", he: "קראו את המשפט באנגלית בקול, בקצב רגיל:" },
+        id: "en_s",
+        type: "sentence",
         items: [
-          "Sally sells seashells by the seashore.",
-          "The zebra is zooming past the zoo.",
+          "Sara left a small basket on a city bus.",
         ],
       },
+      // 2
+      {
+        id: "en_z",
+        type: "sentence",
+        items: [
+          "Our dog was too lazy to go to a zoo.",
+        ],
+      },
+      // 3
       {
         id: "en_sh",
-        instructions: { en: "Read the sentence aloud at a normal pace:", he: "קראו את המשפט באנגלית בקול, בקצב רגיל:" },
+        type: "sentence",
         items: [
-          "She should shop for shoes on Sunday.",
+          "My mom bought fresh fish at a little shop near an ocean.",
         ],
       },
+      // 4
       {
-        id: "en_th",
-        instructions: { en: "Read the sentence aloud at a normal pace:", he: "קראו את המשפט באנגלית בקול, בקצב רגיל:" },
+        id: "en_ch",
+        type: "sentence",
         items: [
-          "I think these three things are worth it.",
-          "My brother thanked them on Thursday.",
+          "Our teacher ate chicken for lunch.",
+        ],
+      },
+      // 5
+      {
+        id: "en_j",
+        type: "sentence",
+        items: [
+          "Jenny will enjoy a large orange.",
+        ],
+      },
+      // 6
+      {
+        id: "en_th_unvoiced",
+        type: "sentence",
+        items: [
+          "I think nothing happened for a whole month.",
+        ],
+      },
+      // 7
+      {
+        id: "en_th_voiced",
+        type: "sentence",
+        items: [
+          "They went out with my mother and father.",
+        ],
+      },
+      // 8
+      {
+        id: "en_pairs",
+        type: "wordlist",
+        items: [
+          "sink, think, sip, ship, sue, zoo, mouse, mouth",
+        ],
+      },
+      // 9
+      {
+        id: "en_mixed",
+        type: "sentence",
+        items: [
+          "On Sunday, my mother usually watches the sunset with three fresh peaches.",
+        ],
+      },
+      // 10
+      {
+        id: "en_control",
+        type: "sentence",
+        items: [
+          "Mom will bake a big apple pie for you.",
         ],
       },
     ],

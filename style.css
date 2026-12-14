@@ -104,10 +104,13 @@ button { font: inherit; }
 .progressbar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
 .progressbar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
 .prompt {
-  font-size: 1.55rem; line-height: 1.45; font-weight: 600;
+  font-size: 1.7rem; line-height: 1.5; font-weight: 600;
   padding: 26px 20px; margin: 8px 0 16px; text-align: center;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
 }
+.prompt.wordlist { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; padding: 22px 14px; }
+.prompt.wordlist .word { padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg, #fff); white-space: nowrap; }
+@media (max-width: 380px) { .prompt { font-size: 1.5rem; } .prompt.wordlist { gap: 10px; } }
 .controls { text-align: center; min-height: 150px; }
 .status { min-height: 1.5em; margin: 10px 0; color: var(--muted); }
 .status.live { color: var(--rec); font-weight: 600; }
