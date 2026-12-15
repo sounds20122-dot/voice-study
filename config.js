@@ -382,7 +382,7 @@ window.STUDY_CONFIG = {
         "תודה שבאתם לעזור! תקראו בקול כמה משפטים קצרים, וזה ייקח כ-5 דקות.",
         "ההשתתפות היא בהתנדבות ואנונימית: לא נאסף שם, אימייל, מספר טלפון או כל פרט ליצירת קשר. אפשר להפסיק בכל שלב.",
         "ההקלטות והתשובות ישמשו לאימון מודל בינה מלאכותית שמזהה שיבושים בהגייה, לצורכי מחקר.",
-        "תקבלו מזהה אנונימי שיוצג במהלך ההקלטה ובסוף. כדי לבקש מחיקה של הנתונים שלכם, שלחו את המזהה אל {email}.",
+        "תקבלו מזהה אנונימי שיוצג במהלך ההקלטה ובסוף. אם בעתיד תרצו שנמחק את ההקלטות שלכם, אפשר לשלוח את המזהה אל {email}.",
       ],
       consentCheckbox: "אני מסכים/ה להשתתף",
       back: "חזרה",
@@ -436,7 +436,7 @@ window.STUDY_CONFIG = {
       thanksIdLabel: "המזהה האנונימי שלך",
       copyId: "העתקת המזהה",
       copied: "הועתק ✓",
-      deletionText: "כדי לבקש מחיקה של הנתונים שלך, שלחו את המזהה הזה אל {email}.",
+      deletionText: "אם בעתיד תרצו שנמחק את ההקלטות שלכם, אפשר לשלוח את המזהה הזה אל {email}.",
     },
 
     en: {
@@ -456,7 +456,7 @@ window.STUDY_CONFIG = {
         "Thank you for helping! You will read a few short sentences aloud. It takes about 5 minutes.",
         "Participation is voluntary and anonymous: no name, email, phone number or other contact details are collected. You can stop at any time.",
         "The recordings and answers will be used to train an AI model that detects speech errors, for research.",
-        "You will get an anonymous ID, shown during recording and at the end. To ask for your data to be deleted, send this ID to {email}.",
+        "You will get an anonymous ID, shown during recording and at the end. If you ever want your recordings deleted, you can send this ID to {email}.",
       ],
       consentCheckbox: "I agree to take part",
       back: "Back",
@@ -508,7 +508,7 @@ window.STUDY_CONFIG = {
       thanksIdLabel: "Your anonymous ID",
       copyId: "Copy ID",
       copied: "Copied ✓",
-      deletionText: "To ask for your data to be deleted, send this ID to {email}.",
+      deletionText: "If you ever want your recordings deleted, you can send this ID to {email}.",
     },
   },
 
