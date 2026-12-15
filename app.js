@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.6';
+  var APP_VERSION = 'web-1.7';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 

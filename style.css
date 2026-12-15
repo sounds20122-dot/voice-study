@@ -16,7 +16,7 @@
   --radius: 14px;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
@@ -101,7 +101,10 @@ button { font: inherit; }
 .q .error { color: var(--rec); font-size: .9rem; margin-top: 6px; display: none; }
 .q.has-error .error { display: block; }
 .q.has-error .label { color: var(--rec); }
-.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+/* Hidden spam trap. Kept inside the screen: pushing it far to the side made Hebrew
+   (right-to-left) pages 10,000px wide on phones. */
+.hp { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden;
+      opacity: 0; pointer-events: none; clip-path: inset(50%); white-space: nowrap; }
 
 /* Recording screen */
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
