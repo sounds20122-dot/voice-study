@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.4';
+  var APP_VERSION = 'web-1.5';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -435,7 +435,16 @@
   // ======================================================================
   // 6. Screens
   // ======================================================================
-  function go(screen) { S.screen = screen; saveState(); render(); window.scrollTo(0, 0); }
+  function go(screen) {
+    // iPhone: close the keyboard and jump to the top before swapping pages, or the new
+    // (shorter) page can stay out of view and look like a blank white screen.
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+    window.scrollTo(0, 0);
+    S.screen = screen; saveState(); render();
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { window.scrollTo(0, 0); });
+    setTimeout(function () { window.scrollTo(0, 0); }, 250);
+  }
 
   function render() {
     stopPlayback();
