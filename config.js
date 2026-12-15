@@ -243,6 +243,7 @@ window.STUDY_CONFIG = {
   //   askText: adds a small text box when this answer is chosen ("Other").
   //   confirm: shows an extra required checkbox when this answer is chosen.
   //   showIf:  the question only appears after a certain answer to another question.
+  //   notSameAs: hides the answer already chosen in another question ("Other" is always shown).
   //
   //   Keep the question ids (grew_up, age_range, native_language,
   //   other_languages, difficulty, difficulty_sounds) — the Google script puts them in
@@ -307,6 +308,7 @@ window.STUDY_CONFIG = {
       id: "other_languages",
       type: "multi",             // multi = choose any number
       required: false,
+      notSameAs: "native_language",   // hides the language already chosen as native language
       label: { he: "שפות נוספות שאתם מדברים", en: "Other languages you speak" },
       options: [
         { value: "Hebrew",  he: "עברית",  en: "Hebrew" },

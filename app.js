@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.5';
+  var APP_VERSION = 'web-1.6';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -262,7 +262,7 @@
     C.questions.forEach(function (q) {
       var a = S.answers[q.id];
       if (!isShown(q) || !a || !a.selected || !a.selected.length) { out[q.id] = ''; return; }
-      out[q.id] = a.selected.map(function (v) {
+      out[q.id] = a.selected.filter(function (v) { return !excludedBy(q, v); }).map(function (v) {
         var o = q.options.filter(function (x) { return x.value === v; })[0];
         return (o && o.askText) ? v + ': ' + (a.other || '').trim() : v;
       }).join('; ');
@@ -567,6 +567,18 @@
     var a = S.answers[q.showIf.question];
     return !!(a && a.selected && a.selected.indexOf(q.showIf.answer) >= 0);
   }
+  // notSameAs: an answer already chosen in another question is not offered again ("Other" always is).
+  function excludedBy(q, value) {
+    if (!q.notSameAs || value === 'Other') return false;
+    var other = S.answers[q.notSameAs];
+    return !!(other && other.selected && other.selected.indexOf(value) >= 0);
+  }
+  function refreshDependents(id) {
+    C.questions.forEach(function (q) {
+      var b = q.notSameAs === id && document.getElementById('q_' + q.id);
+      if (b) drawQuestion(q, b);
+    });
+  }
   function updateShown() {
     C.questions.forEach(function (q) {
       var b = q.showIf && document.getElementById('q_' + q.id);
@@ -576,9 +588,11 @@
   function drawQuestion(q, block) {
     block.textContent = '';
     var a = S.answers[q.id] || (S.answers[q.id] = { selected: [], other: '' });
+    if (q.notSameAs) a.selected = a.selected.filter(function (v) { return !excludedBy(q, v); });
     block.appendChild(h('span', { class: 'label' }, loc(q.label), q.required ? null : ' ' + t('optional')));
     var chips = h('div', { class: 'chips', role: q.type === 'multi' ? 'group' : 'radiogroup' });
     q.options.forEach(function (o) {
+      if (excludedBy(q, o.value)) return;
       var on = a.selected.indexOf(o.value) >= 0;
       chips.appendChild(h('button', {
         class: 'chip', type: 'button', 'aria-pressed': on ? 'true' : 'false',
@@ -592,6 +606,7 @@
           saveState();
           block.classList.remove('has-error');
           drawQuestion(q, block);
+          refreshDependents(q.id);
           updateShown();
         }
       }, loc(o, S.lang) || o.value));
@@ -920,6 +935,7 @@
     else c.questions.forEach(function (q, i) {
       if (!q.id) out.push('- question ' + (i + 1) + ' has no id.');
       if (!Array.isArray(q.options) || !q.options.length) out.push('- question ' + (q.id || i + 1) + ' has no options.');
+      if (q.notSameAs && !c.questions.some(function (x) { return x.id === q.notSameAs; })) out.push('- question ' + (q.id || i + 1) + ': notSameAs must name an existing question id.');
       if (q.showIf && !c.questions.some(function (x) { return x.id === q.showIf.question && (x.options || []).some(function (o) { return o.value === q.showIf.answer; }); })) out.push('- question ' + (q.id || i + 1) + ': showIf must name an existing question id and one of its answer values.');
     });
     if (!c.contactEmail) out.push('- contactEmail is empty.');
