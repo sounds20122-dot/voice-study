@@ -381,7 +381,7 @@ window.STUDY_CONFIG = {
       consentParagraphs: [
         "תודה שבאתם לעזור! תקראו בקול כמה משפטים קצרים, וזה ייקח כ-5 דקות.",
         "ההשתתפות היא בהתנדבות ואנונימית: לא נאסף שם, אימייל, מספר טלפון או כל פרט ליצירת קשר. אפשר להפסיק בכל שלב.",
-        "ההקלטות והתשובות ישמשו לאימון מודל בינה מלאכותית שמזהה שיבושים בהגייה, לצורכי מחקר, ועשויות להיות משותפות או מפורסמות בעתיד בצורה אנונימית.",
+        "ההקלטות והתשובות ישמשו לאימון מודל בינה מלאכותית שמזהה שיבושים בהגייה, לצורכי מחקר.",
         "תקבלו מזהה אנונימי שיוצג במהלך ההקלטה ובסוף. כדי לבקש מחיקה של הנתונים שלכם, שלחו את המזהה אל {email}.",
       ],
       consentCheckbox: "אני מסכים/ה להשתתף",
@@ -455,7 +455,7 @@ window.STUDY_CONFIG = {
       consentParagraphs: [
         "Thank you for helping! You will read a few short sentences aloud. It takes about 5 minutes.",
         "Participation is voluntary and anonymous: no name, email, phone number or other contact details are collected. You can stop at any time.",
-        "The recordings and answers will be used to train an AI model that detects speech errors, for research, and may be shared or published in anonymous form in the future.",
+        "The recordings and answers will be used to train an AI model that detects speech errors, for research.",
         "You will get an anonymous ID, shown during recording and at the end. To ask for your data to be deleted, send this ID to {email}.",
       ],
       consentCheckbox: "I agree to take part",

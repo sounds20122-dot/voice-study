@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.7';
+  var APP_VERSION = 'web-1.8';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -187,6 +187,12 @@
     uploads.push({ kind: 'recording', key: item.key, item: item, take: take, state: 'pending' });
     retryFailed(); pump();
   }
+  // A skipped sentence: sends a row with quality "skipped" and no audio. Best effort:
+  // if it cannot be saved, the participant is not stopped or shown an error.
+  function enqueueSkip(item) {
+    uploads.push({ kind: 'skip', key: item.key, item: item, state: 'pending' });
+    retryFailed(); pump();
+  }
   function enqueueChoice(choice) {
     uploads.push({ kind: 'choice', key: 'choice', choice: choice, state: 'pending' });
     retryFailed(); pump();
@@ -197,6 +203,7 @@
   function counts() {
     var c = { total: 0, done: 0, busy: 0, failed: 0 };
     uploads.forEach(function (u) {
+      if (u.kind === 'skip') { if (u.state === 'pending' || u.state === 'uploading') c.busy++; return; }
       if (u.kind !== 'recording') { if (u.state === 'pending' || u.state === 'uploading') c.busy++; else if (u.state !== 'done') c.failed++; return; }
       c.total++;
       if (u.state === 'done') c.done++;
@@ -240,7 +247,7 @@
     u.state = 'failed';
   }
   async function sendOnce(u) {
-    var body = u.kind === 'recording' ? await recordingPayload(u) : choicePayload(u);
+    var body = u.kind === 'recording' ? await recordingPayload(u) : u.kind === 'skip' ? skipPayload(u) : choicePayload(u);
     if (DEMO) { await sleep(300 + Math.random() * 400); return { ok: true, demo: true }; }
     var res = await fetch(C.submitUrl, {
       method: 'POST', redirect: 'follow', cache: 'no-store',
@@ -280,6 +287,25 @@
     }
     return 'none (not needed)';
   }
+  function rowFields(type, item) {
+    return {
+      type: type, hp: S.hp || '',
+      participantId: S.id,
+      recordingLanguage: item.lang, interfaceLanguage: S.lang,
+      sectionId: item.sectionId, promptNumber: item.promptNumber,
+      promptId: item.promptId, promptText: item.text, promptSetVersion: C.promptSetVersion || '',
+      answers: flatAnswers(), ageConsentCheckbox: confirmKey(),
+      choseOptionalEnglish: choiceLabel(),
+      consentGiven: 'yes', consentTime: S.consent && S.consent.time, consentVersion: S.consent && S.consent.version,
+      deviceType: DEVICE,
+      clientVersion: APP_VERSION
+    };
+  }
+  function skipPayload(u) {
+    var d = rowFields('skipped', u.item);
+    d.quality = 'skipped';
+    return JSON.stringify(d);
+  }
   async function recordingPayload(u) {
     var audio = await toBase64(u.take.wav);
     return JSON.stringify({
@@ -316,7 +342,7 @@
   }
   window.addEventListener('online', function () { retryFailed(); pump(); });
   window.addEventListener('beforeunload', function (e) {
-    if (uploads.some(function (u) { return u.state !== 'done'; })) { e.preventDefault(); e.returnValue = ''; }
+    if (uploads.some(function (u) { return u.state !== 'done' && !(u.kind === 'skip' && u.state !== 'pending' && u.state !== 'uploading'); })) { e.preventDefault(); e.returnValue = ''; }
   });
 
   // ======================================================================
@@ -791,7 +817,7 @@
 
   function nextPrompt(item, skipped) {
     stopPlayback();
-    if (skipped) { S.done[item.key] = 'skipped'; }
+    if (skipped) { S.done[item.key] = 'skipped'; enqueueSkip(item); }
     else { enqueueRecording(item, take); take.url && URL.revokeObjectURL(take.url); take.url = null; }
     take = null; resetTake();
     S.index = S.index + 1;
