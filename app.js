@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.3';
+  var APP_VERSION = 'web-1.4';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -34,15 +34,29 @@
   // 1. Participant state (saved only in this browser tab, cleared at the end)
   // ======================================================================
   var STORE_KEY = 'speechStudy.progress.v1';
+  var DEVICE_KEY = 'speechStudy.device.v1';   // remembers, on this device, which languages were already recorded
   var S = loadState() || newState();
 
   function newState() {
+    var d = deviceMemory();   // same person coming back for the other language keeps the same ID and answers
     return {
-      id: makeId(), lang: null, screen: 'language', consent: null,
-      answers: {}, confirmed: {}, hp: '',
+      id: d.id || makeId(), lang: null, screen: 'language', consent: null,
+      answers: d.answers || {}, confirmed: d.confirmed || {}, hp: '',
       phase: null, index: 0, done: {}, choseEnglish: null, firstPromptSeen: false
     };
   }
+  function deviceMemory() {
+    try { var d = JSON.parse(localStorage.getItem(DEVICE_KEY)); return d && d.id && Array.isArray(d.done) ? d : { done: [] }; } catch (e) { return { done: [] }; }
+  }
+  function langDone(lang) { return deviceMemory().done.indexOf(lang) >= 0; }
+  function markLangDone(lang) {
+    var d = deviceMemory();
+    if (d.id && d.id !== S.id) d = { done: [] };   // a different participant on this device
+    d.id = S.id; d.answers = S.answers; d.confirmed = S.confirmed;
+    if (d.done.indexOf(lang) < 0) d.done.push(lang);
+    try { localStorage.setItem(DEVICE_KEY, JSON.stringify(d)); } catch (e) {}
+  }
+  function forgetDevice() { try { localStorage.removeItem(DEVICE_KEY); } catch (e) {} }
   function saveState() { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
   function loadState() {
     try { var s = JSON.parse(sessionStorage.getItem(STORE_KEY)); return s && s.id ? s : null; } catch (e) { return null; }
@@ -66,7 +80,7 @@
     var s = (key in L) ? L[key] : (C.text.en[key] !== undefined ? C.text.en[key] : '[' + key + ']');
     return fill(s, vars);
   }
-  function tl(lang, key) { return (C.text[lang] || {})[key] || ''; }
+  function tl(lang, key, fallback) { return (C.text[lang] || {})[key] || fallback || ''; }
   function fill(s, vars) {
     if (typeof s !== 'string') return s;
     vars = vars || {};
@@ -238,6 +252,7 @@
   }
   function choiceLabel() {
     if (S.lang === 'en') return 'n/a (chose English)';
+    if (S.choseEnglish === 'already') return 'already recorded English';
     if (S.choseEnglish === 'yes') return 'yes';
     if (S.choseEnglish === 'no') return 'no';
     return 'not answered yet';
@@ -432,8 +447,24 @@
     if (DEMO) root.appendChild(h('div', { class: 'test-banner', dir: 'ltr', text: C.testModeBanner }));
     var fn = { language: rLanguage, consent: rConsent, questions: rQuestions, recording: rRecording,
                offer: rOffer, saving: rSaving, error: rError, thanks: rThanks }[S.screen] || rLanguage;
-    fn();
+    try { fn(); } catch (err) { showCrash(err); }
   }
+  // Never leave a blank page: if something breaks, say so and offer a fresh start.
+  function showCrash(err) {
+    try { console.error(err); } catch (e) {}
+    root.textContent = '';
+    root.appendChild(h('div', { class: 'notice err' },
+      h('h2', { dir: 'rtl', text: tl('he', 'crashTitle', 'משהו השתבש בדף') }),
+      h('p', { dir: 'rtl', text: tl('he', 'crashText') }),
+      h('h2', { dir: 'ltr', text: tl('en', 'crashTitle', 'Something went wrong on this page') }),
+      h('p', { dir: 'ltr', text: tl('en', 'crashText') }),
+      h('p', { class: 'muted', dir: 'ltr', text: 'Details: ' + String(err && err.message || err).slice(0, 200) })));
+    root.appendChild(h('button', { class: 'btn big primary', onclick: function () { clearState(); location.reload(); } },
+      tl('he', 'startAgain', 'התחלה מחדש') + ' / ' + tl('en', 'startAgain', 'Start again')));
+  }
+  window.addEventListener('error', function (e) {
+    if (root.childElementCount === 0 || (root.childElementCount === 1 && root.querySelector('.test-banner'))) showCrash(e.error || e.message);
+  });
 
   // ---- Screen 1: language ------------------------------------------------
   function rLanguage() {
@@ -450,12 +481,24 @@
         h('p', { dir: 'rtl', text: fill(w.he, { app: appName === 'app' ? 'אפליקציה' : appName }) }),
         h('p', { dir: 'ltr', text: fill(w.en, { app: appName }) })));
     }
-    wrap.appendChild(h('button', { class: 'btn big primary', lang: 'he', dir: 'rtl', onclick: function () { chooseLang('he'); } }, tl('he', 'languageButton')));
-    wrap.appendChild(h('button', { class: 'btn big primary', lang: 'en', dir: 'ltr', onclick: function () { chooseLang('en'); } }, tl('en', 'languageButton')));
+    var doneHe = langDone('he'), doneEn = langDone('en');
+    if (doneHe && doneEn) wrap.appendChild(h('div', { class: 'notice info' },
+      h('p', { dir: 'rtl', text: tl('he', 'allDoneHere') }), h('p', { dir: 'ltr', text: tl('en', 'allDoneHere') })));
+    ['he', 'en'].forEach(function (lang) {
+      var done = lang === 'he' ? doneHe : doneEn, dir = lang === 'he' ? 'rtl' : 'ltr';
+      wrap.appendChild(h('button', { class: 'btn big primary', lang: lang, dir: dir, disabled: done, onclick: function () { chooseLang(lang); } }, tl(lang, 'languageButton')));
+      if (done) wrap.appendChild(h('p', { class: 'muted done-note', lang: lang, dir: dir, text: tl(lang, 'doneHere') }));
+    });
+    if (doneHe || doneEn) wrap.appendChild(h('button', { class: 'btn link', onclick: function () {
+      if (!window.confirm(tl('he', 'newParticipantConfirm') + '\n' + tl('en', 'newParticipantConfirm'))) return;
+      forgetDevice(); clearState(); S = newState(); go('language');
+    } }, h('span', { dir: 'rtl', text: tl('he', 'newParticipant') }), h('br'), h('span', { dir: 'ltr', text: tl('en', 'newParticipant') })));
     root.appendChild(wrap);
   }
   function chooseLang(lang) {
+    if (langDone(lang)) { render(); return; }   // a language is recorded only once per person
     S.lang = lang; S.phase = lang; S.index = 0;
+    S.choseEnglish = (lang === 'he' && langDone('en')) ? 'already' : null;   // English already recorded: no offer later
     go('consent');
   }
 
@@ -734,6 +777,8 @@
     go('recording');
   }
   function phaseDone() {
+    markLangDone(S.phase);
+    if (S.lang === 'he' && S.phase === 'he' && S.choseEnglish == null && langDone('en')) S.choseEnglish = 'already';   // English was already recorded: no offer
     if (S.lang === 'he' && S.phase === 'he' && itemsFor('en').length && S.choseEnglish == null) { go('offer'); return; }
     goSaving();
   }
@@ -831,9 +876,16 @@
       else S.screen = 'saving';
     }
     if (S.screen === 'thanks') { clearState(); S = newState(); }
+    if (S.lang && langDone(S.lang) && (S.screen === 'consent' || S.screen === 'questions')) { S.lang = null; S.screen = 'language'; }
     saveState();
     render();
   })();
+  // A page brought back from the browser's memory (Back/Forward) may be out of date: reload it from what was saved.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    var saved = loadState();
+    if (S.screen !== 'thanks' && (!saved || saved.id !== S.id || saved.screen !== S.screen)) location.reload();
+  });
 
   // ======================================================================
   // Settings-file checks

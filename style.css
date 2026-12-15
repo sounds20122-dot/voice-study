@@ -72,6 +72,10 @@ button { font: inherit; }
 .notice { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: .95rem; text-align: start; }
 .notice.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
 .notice.err  { background: var(--err-bg);  border: 1px solid var(--err-line); }
+.notice.info { background: #eef7ee; border: 1px solid #c9e4c9; text-align: center; }
+.lang-screen .done-note { margin: -6px 0 16px; font-size: .9rem; }
+.lang-screen .btn.link { display: block; margin: 8px auto 0; font-size: .9rem; }
+.lang-screen .btn.link span { display: block; }
 .notice p:last-child { margin-bottom: 0; }
 .test-banner { background: #222; color: #ffd75e; font-size: .8rem; text-align: center; padding: 6px 10px; border-radius: 8px; margin-bottom: 12px; }
 

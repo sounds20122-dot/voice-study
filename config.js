@@ -367,6 +367,13 @@ window.STUDY_CONFIG = {
       welcomeTitle: "מחקר הקלטות קול",
       welcomeSubtitle: "בחרו שפה",
       languageButton: "עברית",
+      doneHere: "כבר הקלטת בעברית במכשיר הזה ✓",
+      allDoneHere: "כבר השתתפת בשתי השפות במכשיר הזה. תודה רבה!",
+      newParticipant: "מישהו אחר משתמש במכשיר הזה? התחלה כמשתתף/ת חדש/ה",
+      newParticipantConfirm: "להתחיל כמשתתף/ת חדש/ה? (ההקלטות הקודמות נשמרו)",
+      crashTitle: "משהו השתבש בדף",
+      crashText: "ההקלטות שכבר נשמרו בטוחות. אפשר ללחוץ על הכפתור כדי להמשיך.",
+      startAgain: "התחלה מחדש",
 
       consentTitle: "לפני שמתחילים",
       consentParagraphs: [
@@ -434,6 +441,13 @@ window.STUDY_CONFIG = {
       welcomeTitle: "Speech recording study",
       welcomeSubtitle: "Choose a language",
       languageButton: "English",
+      doneHere: "You already recorded in English on this device ✓",
+      allDoneHere: "You have already taken part in both languages on this device. Thank you!",
+      newParticipant: "Someone else using this device? Start as a new participant",
+      newParticipantConfirm: "Start as a new participant? (The earlier recordings are saved.)",
+      crashTitle: "Something went wrong on this page",
+      crashText: "Recordings that were already saved are safe. Press the button to continue.",
+      startAgain: "Start again",
 
       consentTitle: "Before we start",
       consentParagraphs: [
