@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.2';
+  var APP_VERSION = 'web-1.3';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -277,7 +277,7 @@
       choseOptionalEnglish: choiceLabel(),
       consentGiven: 'yes', consentTime: S.consent && S.consent.time, consentVersion: S.consent && S.consent.version,
       deviceType: DEVICE,
-      sampleRate: u.take.sampleRate, durationSec: u.take.duration,
+      sampleRate: u.take.sampleRate, durationSec: u.take.duration, peakLevel: u.take.peak,
       audioSettings: u.take.settings, quality: u.take.quality,
       clientVersion: APP_VERSION,
       audio: audio
@@ -397,7 +397,7 @@
       if (a >= 0.98) clipped++;
     }
     var flags = [];
-    if (samples.length / rate < 0.6) flags.push('short');
+    if (samples.length / rate < 1) flags.push('short');   // shorter than 1 second
     if (peak < 0.015) flags.push('quiet');
     if (clipped >= 10) flags.push('clipping');
     return { peak: peak, flags: flags };
@@ -611,6 +611,10 @@
     drawControls(item);
   }
 
+  // Silent or shorter than 1 second. The first such take of a prompt must be
+  // recorded again; after that Next is allowed anyway (never blocks twice).
+  function isEmptyTake(tk) { return !!tk && (tk.flags.indexOf('quiet') >= 0 || tk.flags.indexOf('short') >= 0); }
+  function mustRetry(item) { return isEmptyTake(take) && (S.badTries && S.badTries[item.key]) === 1; }
   function resetTake() {
     if (take && take.url) { try { URL.revokeObjectURL(take.url); } catch (e) {} }
     take = null; recState = 'idle'; maxHit = false; micMsg = null;
@@ -659,7 +663,7 @@
     nav.appendChild(ALLOW_SKIP
       ? h('button', { class: 'btn link', disabled: busy, onclick: function () { nextPrompt(item, true); } }, t('skip'))
       : h('span'));
-    nav.appendChild(h('button', { class: 'btn primary', disabled: recState !== 'recorded', onclick: function () { nextPrompt(item, false); } }, t('next') + (S.lang === 'he' ? ' ←' : ' →')));
+    nav.appendChild(h('button', { class: 'btn primary', disabled: recState !== 'recorded' || mustRetry(item), onclick: function () { nextPrompt(item, false); } }, t('next') + (S.lang === 'he' ? ' ←' : ' →')));
   }
   function clock(sec) { sec = Math.floor(sec); return Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + (sec % 60); }
 
@@ -702,8 +706,10 @@
     take = {
       wav: wav, url: URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })),
       sampleRate: s.sampleRate, duration: Math.round(samples.length / s.sampleRate * 100) / 100,
-      settings: s.settings, flags: q.flags, quality: q.flags.length ? q.flags.join('; ') : 'ok'
+      settings: s.settings, flags: q.flags, quality: q.flags.length ? q.flags.join('; ') : 'ok',
+      peak: Math.round(q.peak * 10000) / 10000
     };
+    if (isEmptyTake(take)) { S.badTries = S.badTries || {}; S.badTries[item.key] = (S.badTries[item.key] || 0) + 1; saveState(); }
     recState = 'recorded';
     drawControls(item);
   }
