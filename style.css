@@ -73,6 +73,7 @@ button { font: inherit; }
 .notice.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
 .notice.err  { background: var(--err-bg);  border: 1px solid var(--err-line); }
 .notice.info { background: #eef7ee; border: 1px solid #c9e4c9; text-align: center; }
+.notice.tip { background: var(--accent-soft); border: 1px solid #cdd9f6; color: var(--text); font-size: .9rem; }
 .lang-screen .done-note { margin: -6px 0 16px; font-size: .9rem; }
 .lang-screen .btn.link { display: block; margin: 8px auto 0; font-size: .9rem; }
 .lang-screen .btn.link span { display: block; }

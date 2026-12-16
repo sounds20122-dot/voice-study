@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.8';
+  var APP_VERSION = 'web-1.9';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -402,6 +402,7 @@
     if (s.stopped) { cleanupMic(s); return null; }
     src.connect(node); node.connect(sink);
     s.src = src; s.node = node; s.sink = sink;
+    s.micRate = typeof st.sampleRate === 'number' ? st.sampleRate : null;   // what the microphone itself reports
     s.settings = [
       'echoCancellation=' + fmt(st.echoCancellation),
       'noiseSuppression=' + fmt(st.noiseSuppression),
@@ -721,7 +722,10 @@
 
     if (recState === 'idle') {
       if (micMsg) controls.appendChild(h('div', { class: 'notice err', text: micMsg }));
-      else if (!S.firstPromptSeen) controls.appendChild(h('p', { class: 'muted', text: t('micHint') }));
+      else if (!S.firstPromptSeen) {
+        controls.appendChild(h('div', { class: 'notice tip', text: t('micTip') }));   // gentle tip, never blocks
+        controls.appendChild(h('p', { class: 'muted', text: t('micHint') }));
+      }
       controls.appendChild(h('button', { class: 'btn rec', onclick: function () { beginRecording(item); } }, h('span', { class: 'dot' }), t('record')));
     } else if (recState === 'starting' || recState === 'recording') {
       controls.appendChild(h('button', { class: 'btn rec', onclick: function () { endRecording(item); } }, h('span', { class: 'square' }), t('stop')));
@@ -795,6 +799,8 @@
     var samples = stopMic(s);
     if (!samples.length) { recState = 'idle'; drawControls(item); return; }
     var q = analyse(samples, s.sampleRate);
+    // Below 32 kHz (recording rate or the microphone's own, e.g. Bluetooth earphones): only noted, never shown or blocked.
+    if (s.sampleRate < 32000 || (s.micRate && s.micRate < 32000)) q.flags.push('low_sample_rate');
     var wav = encodeWav(samples, s.sampleRate);
     take = {
       wav: wav, url: URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })),
