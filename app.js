@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.9';
+  var APP_VERSION = 'web-1.11';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -176,10 +176,11 @@
   }
 
   // ======================================================================
-  // 4. Uploads (one at a time, with retries; recordings stay in memory until saved)
+  // 4. Uploads (up to two at a time, with retries; recordings stay in memory until saved)
   // ======================================================================
   var uploads = [];         // { kind, key, item, take, choice, state, error }
-  var pumping = false;
+  var active = 0;           // how many uploads are running now
+  var maxActive = 2;        // goes down to 1 for the rest of the visit if an upload fails
   var RETRY_DELAYS = [0, 2000, 4000, 8000, 15000];
   var PERMANENT = ['invalid', 'too_large'];
 
@@ -212,23 +213,26 @@
     });
     return c;
   }
-  async function pump() {
-    if (pumping) return;
-    pumping = true;
-    try {
-      for (;;) {
-        var u = null;
-        for (var i = 0; i < uploads.length; i++) if (uploads[i].state === 'pending') { u = uploads[i]; break; }
-        if (!u) break;
-        u.state = 'uploading'; onUploadChange();
-        await uploadWithRetries(u);
-        onUploadChange();
-      }
-    } finally { pumping = false; onUploadChange(); }
+  function nextUpload() {
+    for (var i = 0; i < uploads.length; i++) {
+      if (uploads[i].state !== 'pending') continue;
+      // The English choice updates rows that were already saved, so it waits for running uploads.
+      return (uploads[i].kind === 'choice' && active > 0) ? null : uploads[i];
+    }
+    return null;
+  }
+  function pump() {
+    var u;
+    while (active < maxActive && (u = nextUpload())) {
+      active++;
+      u.state = 'uploading'; onUploadChange();
+      uploadWithRetries(u).catch(function (e) { u.error = String(e && e.message || e); u.state = 'failed'; })
+        .then(function () { active--; onUploadChange(); pump(); });
+    }
   }
   async function uploadWithRetries(u) {
     for (var i = 0; i < RETRY_DELAYS.length; i++) {
-      if (RETRY_DELAYS[i]) await sleep(RETRY_DELAYS[i]);
+      if (RETRY_DELAYS[i]) await sleep(RETRY_DELAYS[i] + Math.random() * 1500);   // a little random, so many people do not all retry together
       try {
         var r = await sendOnce(u);
         if (r && r.ok) {
@@ -242,20 +246,62 @@
         }
         u.error = (r && r.error) || 'unknown';
         if (PERMANENT.indexOf(u.error) >= 0) { u.state = 'rejected'; return; }
-      } catch (e) { u.error = String(e && e.message || e); }
+      } catch (e) {
+        u.error = String(e && e.message || e);
+        // Sent with the next try, for the "Status" tab. Not the participant's own lost connection.
+        if (navigator.onLine !== false) u.retryReason = /^HTTP/.test(u.error) ? u.error.toLowerCase() : e instanceof SyntaxError ? 'not a normal answer' : 'no answer';
+      }
+      maxActive = 1;
     }
     u.state = 'failed';
   }
   async function sendOnce(u) {
-    var body = u.kind === 'recording' ? await recordingPayload(u) : u.kind === 'skip' ? skipPayload(u) : choicePayload(u);
-    if (DEMO) { await sleep(300 + Math.random() * 400); return { ok: true, demo: true }; }
-    var res = await fetch(C.submitUrl, {
-      method: 'POST', redirect: 'follow', cache: 'no-store',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: body
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return await res.json();
+    var t0 = Date.now(), t1 = 0, size = 0, outcome = 'failed';
+    try {
+      var body = u.kind === 'recording' ? await recordingPayload(u) : u.kind === 'skip' ? skipPayload(u) : choicePayload(u);
+      t1 = Date.now(); size = body.length;
+      if (DEMO) { await sleep(300 + Math.random() * 400); outcome = 'ok (test mode)'; return { ok: true, demo: true }; }
+      var res = await fetch(C.submitUrl, {
+        method: 'POST', redirect: 'follow', cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var out = await res.json();
+      outcome = (out && out.ok) ? (out.duplicate ? 'duplicate' : 'ok') : 'error: ' + (out && out.error);
+      return out;
+    } catch (e) {
+      outcome = 'failed: ' + String(e && e.message || e).slice(0, 80);
+      throw e;
+    } finally {
+      try {
+        var what = u.kind === 'choice' ? 'english choice' : u.item.promptId + (u.kind === 'skip' ? ' (skipped)' : '');
+        noteTiming(new Date().toLocaleTimeString('en-GB') + '  ' + what + '  |  total ' + secs(Date.now() - t0) +
+          '  (prepare ' + secs((t1 || Date.now()) - t0) + ', send + server ' + secs(t1 ? Date.now() - t1 : 0) + ')  |  ' +
+          (size / 1048576).toFixed(2) + ' MB  |  ' + outcome);
+      } catch (e2) {}
+    }
+  }
+
+  // ---- Upload timing (measurement only; changes nothing that is sent or saved) ----
+  // Every upload writes one line to the browser console. With ?debug=1 at the end
+  // of the link, the same lines are also listed at the bottom of the page.
+  var DEBUG = /[?&]debug=1(&|$)/.test(location.search);
+  var timingLines = [];
+  var savingStartedAt = 0;
+  function secs(ms) { return (ms / 1000).toFixed(1) + ' s'; }
+  function noteTiming(line) {
+    timingLines.push(line);
+    try { console.log('[upload timing] ' + line); } catch (e) {}
+    if (!DEBUG) return;
+    var box = document.getElementById('debug-timing');
+    if (!box) {
+      box = h('div', { id: 'debug-timing', class: 'notice tip', dir: 'ltr' });
+      box.style.maxWidth = '560px'; box.style.margin = '0 auto 32px'; box.style.whiteSpace = 'pre-wrap';
+      box.style.fontFamily = 'ui-monospace, Menlo, Consolas, monospace'; box.style.fontSize = '.75rem';
+      document.body.appendChild(box);   // outside the page area, so changing screens never removes it
+    }
+    box.textContent = 'Upload timing (shown only with ?debug=1)\n\n' + timingLines.join('\n');
   }
   function choiceLabel() {
     if (S.lang === 'en') return 'n/a (chose English)';
@@ -304,6 +350,7 @@
   function skipPayload(u) {
     var d = rowFields('skipped', u.item);
     d.quality = 'skipped';
+    d.retryReason = u.retryReason;
     return JSON.stringify(d);
   }
   async function recordingPayload(u) {
@@ -321,11 +368,12 @@
       sampleRate: u.take.sampleRate, durationSec: u.take.duration, peakLevel: u.take.peak,
       audioSettings: u.take.settings, quality: u.take.quality,
       clientVersion: APP_VERSION,
+      retryReason: u.retryReason,
       audio: audio
     });
   }
   function choicePayload(u) {
-    return JSON.stringify({ type: 'english_choice', hp: S.hp || '', participantId: S.id, choice: u.choice });
+    return JSON.stringify({ type: 'english_choice', hp: S.hp || '', participantId: S.id, choice: u.choice, retryReason: u.retryReason });
   }
   function toBase64(buf) {
     return new Promise(function (resolve, reject) {
@@ -864,7 +912,7 @@
   }
 
   // ---- Saving / error / thank you ---------------------------------------------
-  function goSaving() { retryFailed(); go('saving'); pump(); }
+  function goSaving() { if (!savingStartedAt) savingStartedAt = Date.now(); retryFailed(); go('saving'); pump(); }
 
   function rSaving() {
     root.appendChild(h('div', { class: 'topbar' }, idChip()));
@@ -896,6 +944,7 @@
     if (S.screen !== 'saving') return;
     var c = counts();
     if (c.busy || c.failed) return;
+    if (savingStartedAt) { try { noteTiming('Waited on the "Saving" screen: ' + secs(Date.now() - savingStartedAt)); } catch (e) {} savingStartedAt = 0; }
     clearState();                 // the next person on this device starts fresh
     uploads = [];
     S.screen = 'thanks';
