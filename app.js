@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.11';
+  var APP_VERSION = 'web-1.12';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -242,6 +242,7 @@
             if (u.take && u.take.url) { /* keep url for playback only while on screen */ }
             u.take = null; // free memory
           }
+          if (u.kind === 'choice') { S.choiceSaved = u.choice; saveState(); }
           return;
         }
         u.error = (r && r.error) || 'unknown';
@@ -256,15 +257,19 @@
     u.state = 'failed';
   }
   async function sendOnce(u) {
-    var t0 = Date.now(), t1 = 0, size = 0, outcome = 'failed';
+    var t0 = Date.now(), t1 = 0, size = 0, outcome = 'failed', giveUp = 0;
     try {
       var body = u.kind === 'recording' ? await recordingPayload(u) : u.kind === 'skip' ? skipPayload(u) : choicePayload(u);
       t1 = Date.now(); size = body.length;
       if (DEMO) { await sleep(300 + Math.random() * 400); outcome = 'ok (test mode)'; return { ok: true, demo: true }; }
+      // A connection that went silent is given up and tried again (the server never saves a recording twice).
+      // Long enough for a very slow connection: 2 minutes, plus the time to send at 10 KB a second.
+      var stopper = window.AbortController ? new AbortController() : null;
+      if (stopper) giveUp = setTimeout(function () { stopper.abort(); }, 120000 + size / 10);
       var res = await fetch(C.submitUrl, {
         method: 'POST', redirect: 'follow', cache: 'no-store',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: body
+        body: body, signal: stopper ? stopper.signal : undefined
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       var out = await res.json();
@@ -274,6 +279,7 @@
       outcome = 'failed: ' + String(e && e.message || e).slice(0, 80);
       throw e;
     } finally {
+      clearTimeout(giveUp);
       try {
         var what = u.kind === 'choice' ? 'english choice' : u.item.promptId + (u.kind === 'skip' ? ' (skipped)' : '');
         noteTiming(new Date().toLocaleTimeString('en-GB') + '  ' + what + '  |  total ' + secs(Date.now() - t0) +
@@ -388,7 +394,7 @@
     var bar = document.getElementById('conn');
     if (bar) bar.hidden = !uploads.some(function (u) { return u.state === 'failed'; });
   }
-  window.addEventListener('online', function () { retryFailed(); pump(); });
+  window.addEventListener('online', function () { if (S.screen === 'error') goSaving(); else { retryFailed(); pump(); } });
   window.addEventListener('beforeunload', function (e) {
     if (uploads.some(function (u) { return u.state !== 'done' && !(u.kind === 'skip' && u.state !== 'pending' && u.state !== 'uploading'); })) { e.preventDefault(); e.returnValue = ''; }
   });
@@ -586,6 +592,11 @@
     go('consent');
   }
 
+  // "Please don't close this page until you see the thank-you screen."
+  function keepOpenNotice() {
+    if (tl(S.lang, 'keepOpen')) root.appendChild(h('div', { class: 'notice tip', text: t('keepOpen') }));
+  }
+
   // ---- Screen 2: consent -------------------------------------------------
   function rConsent() {
     var card = h('div', { class: 'card' });
@@ -598,6 +609,7 @@
     box.addEventListener('change', function () { cont.disabled = !box.checked; });
     root.appendChild(h('h1', { text: t('consentTitle') }));
     root.appendChild(card);
+    keepOpenNotice();
     root.appendChild(h('label', { class: 'check', for: 'agree' }, box, h('span', { text: t('consentCheckbox') })));
     root.appendChild(h('div', { class: 'row nav' },
       h('button', { class: 'btn', onclick: function () { S.lang = null; go('language'); } }, t('back')), cont));
@@ -869,14 +881,18 @@
   }
   function stopPlayback() { if (player) { try { player.pause(); } catch (e) {} player = null; } }
 
+  var lastNext = 0;
   function nextPrompt(item, skipped) {
+    if (skipped && Date.now() - lastNext < 600) return;   // a double tap on "Skip" skips one sentence, not two
+    lastNext = Date.now();
     stopPlayback();
     if (skipped) { S.done[item.key] = 'skipped'; enqueueSkip(item); }
     else { enqueueRecording(item, take); take.url && URL.revokeObjectURL(take.url); take.url = null; }
     take = null; resetTake();
     S.index = S.index + 1;
-    saveState();
     var items = itemsFor(S.phase);
+    while (S.index < items.length && S.done[items[S.index].key]) S.index++;   // after a reload: do not ask again for sentences that are already saved
+    saveState();
     if (S.index >= items.length) { phaseDone(); return; }
     go('recording');
   }
@@ -884,6 +900,10 @@
     markLangDone(S.phase);
     if (S.lang === 'he' && S.phase === 'he' && S.choseEnglish == null && langDone('en')) S.choseEnglish = 'already';   // English was already recorded: no offer
     if (S.lang === 'he' && S.phase === 'he' && itemsFor('en').length && S.choseEnglish == null) { go('offer'); return; }
+    // After a reload in the English part, a lost Hebrew sentence is recorded again first. Then go on with English.
+    if (S.lang === 'he' && S.phase === 'he' && S.choseEnglish === 'yes' && firstMissing('en') < itemsFor('en').length) {
+      S.phase = 'en'; S.index = firstMissing('en'); go('recording'); return;
+    }
     goSaving();
   }
 
@@ -900,12 +920,16 @@
     root.appendChild(h('div', { class: 'topbar' }, idChip()));
     root.appendChild(h('h1', { text: t('offerTitle') }));
     root.appendChild(h('div', { class: 'card' }, h('p', { text: t('offerText') })));
+    keepOpenNotice();
+    var tooSoon = function () { return Date.now() - lastNext < 600; };   // the second half of a double tap on "Next"
     root.appendChild(h('button', { class: 'btn big primary', onclick: function () {
+      if (tooSoon()) return;
       S.choseEnglish = 'yes'; enqueueChoice('yes');
       S.phase = 'en'; S.index = firstMissing('en');
       go('recording');
     } }, t('continueEnglish')));
     root.appendChild(h('button', { class: 'btn big', onclick: function () {
+      if (tooSoon()) return;
       S.choseEnglish = 'no'; enqueueChoice('no');
       goSaving();
     } }, t('finish')));
@@ -984,6 +1008,8 @@
     if (S.lang && langDone(S.lang) && (S.screen === 'consent' || S.screen === 'questions')) { S.lang = null; S.screen = 'language'; }
     saveState();
     render();
+    // The page was reloaded before the English choice was saved: send it again.
+    if ((S.choseEnglish === 'yes' || S.choseEnglish === 'no') && S.choiceSaved !== S.choseEnglish && S.screen !== 'language') enqueueChoice(S.choseEnglish);
   })();
   // A page brought back from the browser's memory (Back/Forward) may be out of date: reload it from what was saved.
   window.addEventListener('pageshow', function (e) {

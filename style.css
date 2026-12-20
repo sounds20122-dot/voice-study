@@ -145,6 +145,6 @@ button { font: inherit; }
 a { color: var(--accent); }
 .bidi { unicode-bidi: plaintext; }
 .config-problem { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; white-space: pre-wrap; direction: ltr; text-align: left; }
-a[dir="ltr"] { unicode-bidi: isolate; white-space: nowrap; }
+a[dir="ltr"] { unicode-bidi: isolate; overflow-wrap: anywhere; }   /* a long address may wrap when the phone uses very large text */
 /* Answer buttons pick their own direction, so "12–17" never shows as "17–12" in Hebrew */
 .chip, .check span, .status { unicode-bidi: plaintext; }

@@ -28,7 +28,7 @@ window.STUDY_CONFIG = {
   contactEmail: "sounds20122@gmail.com",
 
   // Change this whenever you change the consent text (it is saved with every recording).
-  consentVersion: "v1-2026-12",
+  consentVersion: "v2-2026-12",
 
   recording: {
     maxSeconds: 30,     // longest allowed recording, in seconds
@@ -380,10 +380,11 @@ window.STUDY_CONFIG = {
       consentTitle: "לפני שמתחילים",
       consentParagraphs: [
         "תודה שבאתם לעזור! תקראו בקול כמה משפטים קצרים, וזה ייקח כ-5 דקות.",
-        "ההשתתפות היא בהתנדבות ואנונימית: לא נאסף שם, אימייל, מספר טלפון או כל פרט ליצירת קשר. אפשר להפסיק בכל שלב.",
-        "ההקלטות והתשובות ישמשו לאימון מודל בינה מלאכותית שמזהה שיבושים בהגייה, לצורכי מחקר.",
+        "ההשתתפות היא בהתנדבות, ללא תמורה כספית, ואנונימית: לא נאסף שם, אימייל, מספר טלפון או כל פרט ליצירת קשר. אפשר להפסיק בכל שלב.",
+        "ההקלטות והתשובות ישמשו לאימון מודל בינה מלאכותית שמזהה שיבושים בהגייה, לצורכי מחקר. בעתיד המודל עשוי להתפרסם ולשמש גם לצרכים מסחריים.",
         "תקבלו מזהה אנונימי שיוצג במהלך ההקלטה ובסוף. אם בעתיד תרצו שנמחק את ההקלטות שלכם, אפשר לשלוח את המזהה אל {email}.",
       ],
+      keepOpen: "נא לא לסגור את הדף עד שמופיע מסך התודה.",   // shown before the start and before the English part
       consentCheckbox: "אני מסכים/ה להשתתף",
       back: "חזרה",
       continue: "המשך",
@@ -455,10 +456,11 @@ window.STUDY_CONFIG = {
       consentTitle: "Before we start",
       consentParagraphs: [
         "Thank you for helping! You will read a few short sentences aloud. It takes about 5 minutes.",
-        "Participation is voluntary and anonymous: no name, email, phone number or other contact details are collected. You can stop at any time.",
-        "The recordings and answers will be used to train an AI model that detects speech errors, for research.",
-        "You will get an anonymous ID, shown during recording and at the end. If you ever want your recordings deleted, you can send this ID to {email}.",
+        "Participation is voluntary, unpaid and anonymous: no name, email, phone number or other contact details are collected. You can stop at any time.",
+        "The recordings and answers will be used to train an AI model that detects pronunciation errors, for research. In the future, the model may be published and may also be used for commercial purposes.",
+        "You will get an anonymous ID, shown during recording and at the end. If you ever want us to delete your recordings, send this ID to {email}.",
       ],
+      keepOpen: "Please don't close this page until you see the thank-you screen.",
       consentCheckbox: "I agree to take part",
       back: "Back",
       continue: "Continue",
