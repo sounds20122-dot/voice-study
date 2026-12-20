@@ -441,7 +441,7 @@ window.STUDY_CONFIG = {
       thanksIdLabel: "המזהה האנונימי שלך",
       copyId: "העתקת המזהה",
       copied: "הועתק ✓",
-      deletionText: "אם בעתיד תרצו שנמחק את ההקלטות שלכם, אפשר לשלוח את המזהה הזה אל {email}.",
+      deletionText: "כדאי לשמור את המזהה הזה: אנחנו לא שומרים שם או פרטי קשר, ולכן רק בעזרתו נוכל למצוא את ההקלטות שלכם. אם בעתיד תרצו שנמחק אותן, אפשר לשלוח אותו אל {email}.",
     },
 
     en: {
@@ -515,7 +515,7 @@ window.STUDY_CONFIG = {
       thanksIdLabel: "Your anonymous ID",
       copyId: "Copy ID",
       copied: "Copied ✓",
-      deletionText: "If you ever want your recordings deleted, you can send this ID to {email}.",
+      deletionText: "Please keep this ID: we don't keep your name or contact details, so it's the only way we can find your recordings. If you ever want them deleted, you can send it to {email}.",
     },
   },
 
