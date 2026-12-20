@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.15';
+  var APP_VERSION = 'web-1.16';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -667,11 +667,13 @@
       if (b) drawQuestion(q, b);
     });
   }
-  function updateShown() {
+  // changed: the id of the question just answered (none when the screen is first drawn).
+  function updateShown(changed) {
     C.questions.forEach(function (q) {
       var b = q.showIf && document.getElementById('q_' + q.id);
       if (b) b.hidden = !isShown(q);
-      if (b && q.optionalIf) { b.classList.remove('has-error'); drawQuestion(q, b); }   // redraw: "(optional)" shows only when it is optional, and an old error is cleared
+      // Redraw only when the answer it depends on changed: "(optional)" appears or goes, and an old error is cleared.
+      if (b && q.optionalIf && changed === q.optionalIf.question) { b.classList.remove('has-error'); drawQuestion(q, b); }
     });
   }
   function drawQuestion(q, block) {
@@ -696,7 +698,7 @@
           block.classList.remove('has-error');
           drawQuestion(q, block);
           refreshDependents(q.id);
-          updateShown();
+          updateShown(q.id);
         }
       }, loc(o, S.lang) || o.value));
     });
