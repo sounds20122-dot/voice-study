@@ -242,7 +242,9 @@ window.STUDY_CONFIG = {
   //   he / en: what the participant sees.
   //   askText: adds a small text box when this answer is chosen ("Other").
   //   confirm: shows an extra required checkbox when this answer is chosen.
-  //   showIf:  the question only appears after a certain answer to another question.
+  //   showIf:  the question only appears after a certain answer to another question
+  //            (answer can be one value, or a list of values: ["Yes", "Not sure"]).
+  //   optionalIf: the question is not required after this answer to another question.
   //   notSameAs: hides the answer already chosen in another question ("Other" is always shown).
   //
   //   Keep the question ids (grew_up, age_range, native_language,
@@ -337,7 +339,8 @@ window.STUDY_CONFIG = {
       id: "difficulty_sounds",
       type: "multi",
       required: true,
-      showIf: { question: "difficulty", answer: "Yes" },   // only appears after "Yes" above
+      showIf: { question: "difficulty", answer: ["Yes", "Not sure"] },   // appears after "Yes" or "Not sure" above
+      optionalIf: { question: "difficulty", answer: "Not sure" },        // after "Not sure" choosing letters is optional
       label: {
         he: "באילו אותיות או צלילים? (אפשר לבחור כמה)",
         en: "Which letters or sounds? (You can choose more than one)",

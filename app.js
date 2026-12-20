@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.14';
+  var APP_VERSION = 'web-1.15';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -647,12 +647,14 @@
         go('recording');
       } }, t('continue'))));
   }
-  // A question with showIf only appears after a certain answer to another question.
-  function isShown(q) {
-    if (!q.showIf) return true;
-    var a = S.answers[q.showIf.question];
-    return !!(a && a.selected && a.selected.indexOf(q.showIf.answer) >= 0);
+  // A question with showIf only appears after a certain answer (or one of a list of answers) to another question.
+  function answered(cond) {
+    var a = S.answers[cond.question], want = [].concat(cond.answer);
+    return !!(a && a.selected && a.selected.some(function (v) { return want.indexOf(v) >= 0; }));
   }
+  function isShown(q) { return !q.showIf || answered(q.showIf); }
+  // optionalIf: the question is not required after a certain answer to another question.
+  function isRequired(q) { return !!q.required && !(q.optionalIf && answered(q.optionalIf)); }
   // notSameAs: an answer already chosen in another question is not offered again ("Other" always is).
   function excludedBy(q, value) {
     if (!q.notSameAs || value === 'Other') return false;
@@ -669,13 +671,14 @@
     C.questions.forEach(function (q) {
       var b = q.showIf && document.getElementById('q_' + q.id);
       if (b) b.hidden = !isShown(q);
+      if (b && q.optionalIf) { b.classList.remove('has-error'); drawQuestion(q, b); }   // redraw: "(optional)" shows only when it is optional, and an old error is cleared
     });
   }
   function drawQuestion(q, block) {
     block.textContent = '';
     var a = S.answers[q.id] || (S.answers[q.id] = { selected: [], other: '' });
     if (q.notSameAs) a.selected = a.selected.filter(function (v) { return !excludedBy(q, v); });
-    block.appendChild(h('span', { class: 'label' }, loc(q.label), q.required ? null : ' ' + t('optional')));
+    block.appendChild(h('span', { class: 'label' }, loc(q.label), isRequired(q) ? null : ' ' + t('optional')));
     var chips = h('div', { class: 'chips', role: q.type === 'multi' ? 'group' : 'radiogroup' });
     q.options.forEach(function (o) {
       if (excludedBy(q, o.value)) return;
@@ -686,7 +689,7 @@
           if (q.type === 'multi') {
             a.selected = on ? a.selected.filter(function (v) { return v !== o.value; }) : a.selected.concat([o.value]);
           } else {
-            a.selected = on && !q.required ? [] : [o.value];
+            a.selected = on && !isRequired(q) ? [] : [o.value];
           }
           S.confirmed[q.id] = false;
           saveState();
@@ -718,7 +721,7 @@
   function questionError(q) {
     if (!isShown(q)) return null;
     var a = S.answers[q.id] || { selected: [] };
-    if (q.required && !a.selected.length) return 'pleaseAnswer';
+    if (isRequired(q) && !a.selected.length) return 'pleaseAnswer';
     var sel = q.options.filter(function (o) { return a.selected.indexOf(o.value) >= 0; });
     if (sel.some(function (o) { return o.askText; }) && !(a.other || '').trim()) return 'pleaseFillText';
     if (sel.some(function (o) { return o.confirm; }) && !S.confirmed[q.id]) return 'pleaseConfirm';
@@ -1042,7 +1045,9 @@
       if (!q.id) out.push('- question ' + (i + 1) + ' has no id.');
       if (!Array.isArray(q.options) || !q.options.length) out.push('- question ' + (q.id || i + 1) + ' has no options.');
       if (q.notSameAs && !c.questions.some(function (x) { return x.id === q.notSameAs; })) out.push('- question ' + (q.id || i + 1) + ': notSameAs must name an existing question id.');
-      if (q.showIf && !c.questions.some(function (x) { return x.id === q.showIf.question && (x.options || []).some(function (o) { return o.value === q.showIf.answer; }); })) out.push('- question ' + (q.id || i + 1) + ': showIf must name an existing question id and one of its answer values.');
+      [['showIf', q.showIf], ['optionalIf', q.optionalIf]].forEach(function (p) {
+        if (p[1] && ![].concat(p[1].answer).every(function (ans) { return c.questions.some(function (x) { return x.id === p[1].question && (x.options || []).some(function (o) { return o.value === ans; }); }); })) out.push('- question ' + (q.id || i + 1) + ': ' + p[0] + ' must name an existing question id and its answer values.');
+      });
     });
     if (!c.contactEmail) out.push('- contactEmail is empty.');
     if (!c.promptSetVersion) out.push('- promptSetVersion is empty (e.g. "v1").');
