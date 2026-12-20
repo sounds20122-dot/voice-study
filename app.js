@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.12';
+  var APP_VERSION = 'web-1.13';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -609,7 +609,6 @@
     box.addEventListener('change', function () { cont.disabled = !box.checked; });
     root.appendChild(h('h1', { text: t('consentTitle') }));
     root.appendChild(card);
-    keepOpenNotice();
     root.appendChild(h('label', { class: 'check', for: 'agree' }, box, h('span', { text: t('consentCheckbox') })));
     root.appendChild(h('div', { class: 'row nav' },
       h('button', { class: 'btn', onclick: function () { S.lang = null; go('language'); } }, t('back')), cont));
@@ -920,7 +919,6 @@
     root.appendChild(h('div', { class: 'topbar' }, idChip()));
     root.appendChild(h('h1', { text: t('offerTitle') }));
     root.appendChild(h('div', { class: 'card' }, h('p', { text: t('offerText') })));
-    keepOpenNotice();
     var tooSoon = function () { return Date.now() - lastNext < 600; };   // the second half of a double tap on "Next"
     root.appendChild(h('button', { class: 'btn big primary', onclick: function () {
       if (tooSoon()) return;
@@ -946,6 +944,7 @@
       h('div', { class: 'spinner' }),
       h('div', { class: 'progressbar' }, h('div', { id: 'savebar' })),
       h('p', { class: 'muted', id: 'savetext' })));
+    keepOpenNotice();   // the blue "don't close until the thank-you screen" note: only here
     updateSaving();
   }
   function updateSaving() {
