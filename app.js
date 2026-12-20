@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.13';
+  var APP_VERSION = 'web-1.14';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -940,7 +940,7 @@
     root.appendChild(h('div', { class: 'topbar' }, idChip()));
     root.appendChild(h('div', { class: 'card center' },
       h('h1', { text: t('savingTitle') }),
-      h('p', { text: t('savingText') }),
+      tl(S.lang, 'savingText') ? h('p', { text: t('savingText') }) : null,
       h('div', { class: 'spinner' }),
       h('div', { class: 'progressbar' }, h('div', { id: 'savebar' })),
       h('p', { class: 'muted', id: 'savetext' })));

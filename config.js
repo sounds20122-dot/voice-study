@@ -426,7 +426,7 @@ window.STUDY_CONFIG = {
       finish: "סיום",
 
       savingTitle: "שומר את ההקלטות שלך",
-      savingText: "נא לא לסגור את הדף.",
+      savingText: "",   // empty = not shown (the blue keepOpen note below the card already says it)
       savingProgress: "נשמרו {done} מתוך {total}",
 
       errorTitle: "חלק מההקלטות עדיין לא נשמרו",
@@ -500,7 +500,7 @@ window.STUDY_CONFIG = {
       //  so its texts exist only in the Hebrew section above.)
 
       savingTitle: "Saving your recordings",
-      savingText: "Please don't close this page.",
+      savingText: "",   // empty = not shown (the blue keepOpen note below the card already says it)
       savingProgress: "{done} of {total} saved",
 
       errorTitle: "Some recordings are not saved yet",
