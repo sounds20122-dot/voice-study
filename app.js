@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.16';
+  var APP_VERSION = 'web-1.17';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -791,14 +791,20 @@
         controls.appendChild(h('p', { class: 'muted', text: t('micHint') }));
       }
       controls.appendChild(h('button', { class: 'btn rec', onclick: function () { beginRecording(item); } }, h('span', { class: 'dot' }), t('record')));
-    } else if (recState === 'starting' || recState === 'recording') {
+    } else if (recState === 'starting') {
+      // Microphone not ready yet: grey button with a spinner, so nobody starts reading too early.
+      // It can be pressed (to cancel) only if the microphone takes unusually long.
+      var waitBtn = h('button', { class: 'btn rec wait', disabled: true, 'aria-label': t('startingMic'), onclick: function () { endRecording(item); } }, h('span', { class: 'mini-spinner' }));
+      controls.appendChild(waitBtn);
+      controls.appendChild(h('div', { class: 'status', text: t('startingMic') }));
+      setTimeout(function () { if (recState === 'starting' && document.body.contains(waitBtn)) waitBtn.disabled = false; }, 8000);
+    } else if (recState === 'recording') {
       controls.appendChild(h('button', { class: 'btn rec', onclick: function () { endRecording(item); } }, h('span', { class: 'square' }), t('stop')));
-      var status = h('div', { class: 'status live', text: recState === 'starting' ? t('startingMic') : t('recordingNow') });
+      var status = h('div', { class: 'status live now' }, h('span', { class: 'pulse' }), t('recordingNow'));
       var meter = h('div', { class: 'meter' }, h('div'));
       var timer = h('div', { class: 'timer', dir: 'ltr', text: '0:00 / ' + clock(MAX_SECONDS) });
       controls.appendChild(status); controls.appendChild(meter); controls.appendChild(timer);
       var tick = function () {
-        if (recState === 'recording' && status.textContent !== t('recordingNow')) status.textContent = t('recordingNow');
         var db = lastLevel > 0 ? 20 * Math.log10(lastLevel) : -90;
         meter.firstChild.style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
         meter.classList.toggle('hot', lastLevel >= 0.98);
@@ -838,7 +844,12 @@
         onLevel: function (p, sec) {
           if (p > lastLevel) lastLevel = p;
           lastTime = sec;
-          if (recState === 'starting') recState = 'recording';
+          if (recState === 'starting') {
+            // The microphone is really recording now: show it clearly, and buzz once where phones allow it (Android).
+            recState = 'recording';
+            drawControls(item);
+            try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+          }
         },
         onMax: function () { maxHit = true; endRecording(item); }
       });

@@ -123,6 +123,11 @@ button { font: inherit; }
 .controls { text-align: center; min-height: 150px; }
 .status { min-height: 1.5em; margin: 10px 0; color: var(--muted); }
 .status.live { color: var(--rec); font-weight: 600; }
+.status.now { font-size: 1.15rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pulse { width: 12px; height: 12px; border-radius: 50%; background: var(--rec); display: inline-block; flex: none; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.btn.rec.wait, .btn.rec.wait:disabled { background: var(--line); border-color: var(--line); color: var(--muted); opacity: 1; }
+.mini-spinner { width: 22px; height: 22px; border: 3px solid #fff; border-top-color: var(--muted); border-radius: 50%; display: inline-block; animation: spin 1s linear infinite; }
 .meter { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 12px auto 4px; max-width: 320px; }
 .meter > div { height: 100%; width: 0; background: var(--ok); transition: width .06s linear; }
 .meter.hot > div { background: var(--rec); }
