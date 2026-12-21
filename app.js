@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'web-1.17';
+  var APP_VERSION = 'web-1.18';
   var root = document.getElementById('app');
   var C = window.STUDY_CONFIG;
 
@@ -494,7 +494,9 @@
     }
     var flags = [];
     if (samples.length / rate < 1) flags.push('short');   // shorter than 1 second
-    if (peak < 0.015) flags.push('quiet');
+    // "Nothing heard" only when almost silent. Some phones record normal speech very softly (peaks of
+    // about 0.02), so this must stay well below that: 0.004 still catches a dead or muted microphone.
+    if (peak < 0.004) flags.push('quiet');
     if (clipped >= 10) flags.push('clipping');
     return { peak: peak, flags: flags };
   }
