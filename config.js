@@ -28,7 +28,7 @@ window.STUDY_CONFIG = {
   contactEmail: "sounds20122@gmail.com",
 
   // Change this whenever you change the consent text (it is saved with every recording).
-  consentVersion: "v3-2026-12",
+  consentVersion: "v4-2026-12",
 
   recording: {
     maxSeconds: 30,     // longest allowed recording, in seconds
@@ -247,7 +247,7 @@ window.STUDY_CONFIG = {
   //   optionalIf: the question is not required after this answer to another question.
   //   notSameAs: hides the answer already chosen in another question ("Other" is always shown).
   //
-  //   Keep the question ids (grew_up, native_language,
+  //   Keep the question ids (grew_up, age_range, native_language,
   //   other_languages, difficulty, difficulty_sounds) — the Google script puts them in
   //   their own Sheet columns. Answers to any NEW question you add
   //   go into the Sheet column "extra_answers".
@@ -264,6 +264,18 @@ window.STUDY_CONFIG = {
         { value: "United Kingdom",    he: "בריטניה",          en: "United Kingdom" },
         { value: "Other",             he: "אחר",              en: "Other",
           askText: { he: "שם המדינה בלבד", en: "Country name only" } },
+        { value: "Prefer not to say", he: "מעדיף/ה לא לציין", en: "I'd rather not say" },
+      ],
+    },
+    {
+      id: "age_range",
+      type: "single",
+      required: true,
+      label: { he: "טווח גיל", en: "Age range" },
+      options: [
+        { value: "18-29",             he: "18–29",            en: "18–29" },
+        { value: "30-49",             he: "30–49",            en: "30–49" },
+        { value: "50+",               he: "50+",              en: "50+" },
         { value: "Prefer not to say", he: "מעדיף/ה לא לציין", en: "I'd rather not say" },
       ],
     },
@@ -359,9 +371,9 @@ window.STUDY_CONFIG = {
       consentParagraphs: [
         "תודה שבאתם לעזור! תקראו בקול כמה משפטים קצרים, וזה ייקח כ-5 דקות.",
         "ההשתתפות מיועדת לבני 18 ומעלה בלבד.",
-        "ההקלטות והתשובות ישמשו לאימון מודל בינה מלאכותית שמזהה שיבושים בהגייה, לצורכי מחקר. בעתיד המודל עשוי להתפרסם ולשמש גם לצרכים מסחריים.",
-        "ההשתתפות היא בהתנדבות, ללא תמורה כספית, ואנונימית: לא נאסף שם, אימייל, מספר טלפון או כל פרט ליצירת קשר. אפשר להפסיק בכל שלב.",
-        "תקבלו מזהה אנונימי שיוצג במהלך ההקלטה ובסוף. אם בעתיד תרצו שנמחק את ההקלטות שלכם, אפשר לשלוח את המזהה אל {email}.",
+        "ההקלטות והתשובות ישמשו למחקר ולפיתוח של מודל בינה מלאכותית שמזהה שיבושים בהגייה. בעתיד המודל עשוי להתפרסם ולשמש גם במוצר מסחרי. ההקלטות עצמן לא יפורסמו.",
+        "ההשתתפות היא בהתנדבות וללא תמורה כספית. לא נאסף שם, אימייל, מספר טלפון או כל פרט ליצירת קשר (שימו לב שקול יכול להיות מזהה). אפשר להפסיק בכל שלב.",
+        "תקבלו מזהה אנונימי שיוצג במהלך ההקלטה ובסוף. אם תרצו שנמחק את ההקלטות שלכם, אפשר לשלוח את המזהה אל {email}. המחיקה חלה על ההקלטות. מודל שכבר אומן לפני הבקשה לא ישתנה.",
       ],
       keepOpen: "נא לא לסגור את הדף עד שמופיע מסך התודה.",   // shown only on the final "saving" screen
       consentCheckbox: "אני מאשר/ת שאני בן/בת 18 ומעלה ומסכים/ה להשתתף",
@@ -436,9 +448,9 @@ window.STUDY_CONFIG = {
       consentParagraphs: [
         "Thank you for helping! You will read a few short sentences aloud. It takes about 5 minutes.",
         "Participation is open to adults (18+) only.",
-        "The recordings and answers will be used to train an AI model that detects pronunciation errors, for research. In the future, the model may be published and may also be used for commercial purposes.",
-        "Participation is voluntary, unpaid and anonymous: no name, email, phone number or other contact details are collected. You can stop at any time.",
-        "You will get an anonymous ID, shown during recording and at the end. If you ever want us to delete your recordings, send this ID to {email}.",
+        "The recordings and answers will be used for research and development of an AI model that detects pronunciation errors. In the future, the model may be published and may also be used in a commercial product. The recordings themselves will not be published.",
+        "Participation is voluntary and unpaid. No name, email, phone number or other contact details are collected (note that a voice can be identifiable). You can stop at any time.",
+        "You will get an anonymous ID, shown during recording and at the end. If you want us to delete your recordings, send this ID to {email}. Deletion applies to the recordings; a model already trained before the request will not change.",
       ],
       keepOpen: "Please don't close this page until you see the thank-you screen.",
       consentCheckbox: "I confirm that I am 18 or older and agree to take part",
